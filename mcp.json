@@ -2,26 +2,32 @@
   "mcpServers": {
     "agentmemory": {
       "command": "npx",
-      "args": ["-y", "@agentmemory/mcp@0.9.38"]
+      "args": ["-y", "@agentmemory/mcp@0.9.38"],
+      "description": "Long-term memory server from the shared OmAgents MCP catalog."
     },
     "codegraph": {
       "command": "npx",
-      "args": ["-y", "@colbymchenry/codegraph@1.6.7", "serve", "--mcp"]
+      "args": ["-y", "@colbymchenry/codegraph@1.6.7", "serve", "--mcp"],
+      "description": "Code graph server; its codegraph_explore tool is named mcp__codegraph__codegraph_explore in the bundled skill text."
     },
     "context7": {
-      "url": "https://mcp.context7.com/mcp",
-      "headers": {
-        "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"
-      }
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@4.9.15"],
+      "description": "Context7 documentation server. Works anonymously; export CONTEXT7_API_KEY before starting AGH to raise rate limits (upstream writes the same optional environment entry)."
     },
     "websearch": {
-      "url": "https://mcp.exa.ai/mcp",
-      "headers": {
-        "x-api-key": "${EXA_API_KEY}"
-      }
+      "command": "node",
+      "args": ["${OMAGENTS_SEARCH_PROXY_ENTRY}"],
+      "env": {
+        "EXA_API_KEY": "${EXA_API_KEY}",
+        "KEENABLE_API_KEY": "${KEENABLE_API_KEY}",
+        "YDC_API_KEY": "${YDC_API_KEY}"
+      },
+      "description": "Automatic Search Proxy (Exa, then Keenable, then You.com). Set OMAGENTS_SEARCH_PROXY_ENTRY to the absolute mcp-servers/search-proxy/index.mjs entry shipped by @omagents/core 0.25.4; keys are optional and the proxy also works keyless."
     },
     "grep_app": {
-      "url": "https://mcp.grep.app"
+      "url": "https://mcp.grep.app",
+      "description": "Public code search used by upstream whenever GITHUB_TOKEN is unset."
     }
   }
 }

@@ -1,37 +1,32 @@
 /**
- * OmAgents for AGH — skill catalog and MCP catalog port of @omagents/omagents-codex.
+ * OmAgents for AGH — the bundled skill catalog and the shared MCP catalog of
+ * @omagents/omagents-codex.
  *
- * Upstream renders its bundled skills for the Codex host and registers the
- * shared MCP catalog through a generated .mcp.json. AGH registers the same
- * skills through ctx.skills.register and ships the same catalog as mcp.json.
+ * Upstream renders its bundled Core skills for the Codex host and writes the
+ * shared MCP catalog into a generated .mcp.json. AGH registers the same skills
+ * through ctx.skills.register and ships the same catalog as mcp.json.
  */
 
 import { readFileSync, readdirSync, statSync } from "node:fs"
-import { join, dirname } from "node:path"
+import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { spawnSync } from "node:child_process"
 
 const TypeBoxKind = Symbol.for("TypeBox.Kind")
 
-const deepResearchParameters = {
+const emptyParameters = {
   [TypeBoxKind]: "Object",
   type: "object",
-  properties: {
-    args: {
-      [TypeBoxKind]: "Array",
-      type: "array",
-      items: { [TypeBoxKind]: "String", type: "string" },
-      description: "Arguments for the bundled deep_research.py CLI, for example [\"run-all\", \"--help\"].",
-    },
-  },
+  properties: {},
   required: [],
   additionalProperties: false,
 }
 
 const packageRoot = dirname(fileURLToPath(import.meta.url))
 const skillsRoot = join(packageRoot, "skills")
+const catalogPath = join(packageRoot, "mcp.json")
 
 const ASSET_DIRECTORIES = ["agents", "prompts", "references", "scripts", "templates"]
+const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 function parseFrontmatter(source) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(source)
@@ -39,8 +34,7 @@ function parseFrontmatter(source) {
   const data = {}
   const lines = match[1].split(/\r?\n/)
   for (let index = 0; index < lines.length; index++) {
-    const line = lines[index]
-    const pair = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(line)
+    const pair = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(lines[index])
     if (!pair) continue
     const key = pair[1]
     let value = pair[2].trim()
@@ -130,10 +124,15 @@ function listBundledAssets(directory) {
 export function collectSkills() {
   const skills = []
   for (const { directory, name: directoryName } of listSkillDirectories()) {
-    const source = readFileSync(join(directory, "SKILL.md"), "utf8")
+    let source
+    try {
+      source = readFileSync(join(directory, "SKILL.md"), "utf8")
+    } catch {
+      continue
+    }
     const { data, body } = parseFrontmatter(source)
     const name = typeof data.name === "string" && data.name.trim() !== "" ? data.name.trim() : directoryName
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) continue
+    if (!SKILL_NAME.test(name)) continue
     const description =
       typeof data.description === "string" && data.description.trim() !== ""
         ? data.description.trim()
@@ -150,40 +149,55 @@ export function collectSkills() {
   return skills
 }
 
-const DEEP_RESEARCH_CLI = join(skillsRoot, "deep-research", "scripts", "deep_research.py")
+function readCatalog() {
+  try {
+    const parsed = JSON.parse(readFileSync(catalogPath, "utf8"))
+    const servers = parsed && typeof parsed.mcpServers === "object" && parsed.mcpServers !== null ? parsed.mcpServers : {}
+    return servers
+  } catch {
+    return {}
+  }
+}
 
 export const main = {
   name: "omagents-codex",
   apply(ctx) {
-    for (const skill of collectSkills()) {
-      ctx.skills.register(skill)
+    let skills = []
+    try {
+      skills = collectSkills()
+    } catch (error) {
+      ctx.logger?.warn?.(`omagents: could not read the bundled skill catalog (${error?.message || error})`)
     }
+    for (const skill of skills) {
+      try {
+        ctx.skills.register(skill)
+      } catch (error) {
+        ctx.logger?.warn?.(`omagents: could not register skill ${skill.name} (${error?.message || error})`)
+      }
+    }
+
     ctx.tools.register({
-      name: "deep_research",
+      name: "omagents_catalog",
       description:
-        "Run the bundled deep-research CLI (deep_research.py) to plan, execute, audit and package a cited research run with bounded budgets.",
-      parameters: deepResearchParameters,
+        "Report the bundled OmAgents skill catalog and the MCP servers declared in this plugin's mcp.json. Read-only and offline.",
+      parameters: emptyParameters,
       meta: {
-        isReadOnly: false,
+        isReadOnly: true,
         isDestructive: false,
-        isConcurrencySafe: false,
-        isOpenWorld: true,
+        isConcurrencySafe: true,
+        isOpenWorld: false,
       },
-      async execute(_call, input) {
-        const args = Array.isArray(input?.args) ? input.args.map((value) => String(value)) : ["--help"]
-        const result = spawnSync("python3", [DEEP_RESEARCH_CLI, ...args], {
-          encoding: "utf8",
-          timeout: 600_000,
-          maxBuffer: 32 * 1024 * 1024,
-        })
-        if (result.error) {
-          return { content: [{ type: "text", text: `deep_research failed: ${result.error.message}` }], isError: true }
-        }
-        const text = `${result.stdout ?? ""}${result.stderr ?? ""}`.trim()
-        if (result.status !== 0) {
-          return { content: [{ type: "text", text: text || `deep_research exited ${result.status}` }], isError: true }
-        }
-        return { content: [{ type: "text", text: text || "deep_research completed" }] }
+      async execute() {
+        const names = collectSkills().map((skill) => skill.name)
+        const servers = Object.keys(readCatalog()).sort()
+        const lines = [
+          `OmAgents skills (${names.length}): ${names.join(", ") || "none"}`,
+          `MCP servers (${servers.length}): ${servers.join(", ") || "none"}`,
+          `Skills root: ${skillsRoot}`,
+          `MCP catalog: ${catalogPath}`,
+          `Setup notes: ${join(packageRoot, "SETUP.md")}`,
+        ]
+        return { content: [{ type: "text", text: lines.join("\n") }] }
       },
     })
   },

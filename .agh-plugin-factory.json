@@ -1,10 +1,10 @@
 {
   "managedBy": "agh-plugin-factory",
   "packageName": "@omagents/omagents-codex",
-  "version": "0.25.1",
-  "canonicalId": "npm:@omagents/omagents-codex@0.25.1",
+  "version": "0.25.4",
+  "canonicalId": "npm:@omagents/omagents-codex@0.25.4",
   "originRepo": "omagents/omagents",
-  "sourceDigest": "sha256:cfc3dc3a95e2667bb15dc66b49a2d576a1dd7979214d3ee8c16dd2a2bccaca30",
-  "candidateDigest": "sha256:93506093a3d973c27c6552753ddb34f1156d6341d2102ca429c465065f7cd9c8",
-  "updatedAt": "2026-12-23T02:15:02.034Z"
+  "sourceDigest": "sha256:6e885907d425430db8f2928fb2704fd65e54baae1681733b6662be4f84523ab8",
+  "candidateDigest": "sha256:fe6e4bc2c851b1b385be8e96c63f82481ead5a294295caa824714ab52133920f",
+  "updatedAt": "2026-12-23T09:42:18.230Z"
 }
