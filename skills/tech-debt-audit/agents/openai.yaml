@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tech Debt Audit"
+  short_description: "Read-only evidence and versioned findings"
+  default_prompt: "Use $tech-debt-audit to run useful independent collectors and produce validated findings.json without changing the codebase."

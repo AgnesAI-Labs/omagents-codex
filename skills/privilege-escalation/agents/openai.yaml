@@ -1,0 +1,4 @@
+interface:
+  display_name: "Privilege Escalation"
+  short_description: "Classify privileged-command failures without bypassing denial"
+  default_prompt: "Use $privilege-escalation to classify this privileged-command failure and preserve the exact approved operation; host or authorization denial is terminal."

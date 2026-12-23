@@ -1,0 +1,3 @@
+interface:
+  display_name: "MarkItDown Document Extraction"
+  short_description: "Extract local documents as Markdown"

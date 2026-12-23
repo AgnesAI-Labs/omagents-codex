@@ -1,0 +1,77 @@
+{
+  "name": "@omagents/omagents-codex",
+  "version": "0.25.1",
+  "description": "OmAgents catalog for AGH: the 31 bundled skills (16 OmAgents + 15 Superpowers) registered as AGH skills, the shared MCP catalog, and the deep-research CLI as a tool.",
+  "type": "module",
+  "exports": "./index.mjs",
+  "main": "index.mjs",
+  "license": "MIT",
+  "author": "OmAgents",
+  "homepage": "https://github.com/omagents/omagents/tree/main/packages/codex#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omagents/omagents.git",
+    "directory": "packages/codex"
+  },
+  "files": [
+    "index.mjs",
+    "skills",
+    "!skills/hyperplan/SKILL.codex.md",
+    "!skills/hyperplan/SKILL.pi.md",
+    "!skills/deep-research/SKILL.pi.md",
+    "mcp.json",
+    "SETUP.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agnes-plugin",
+    "omagents",
+    "skills",
+    "agents",
+    "superpowers"
+  ],
+  "engines": {
+    "agh": ">=0.1.0 <0.2.0",
+    "node": ">=20"
+  },
+  "agnes": {
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.0.0",
+        "inject": [
+          "tools",
+          "skills"
+        ],
+        "metadata": {
+          "displayName": "OmAgents Skills",
+          "summary": "OmAgents catalog for AGH: the 31 bundled skills (16 OmAgents + 15 Superpowers) registered as AGH skills, the shared MCP catalog, and the deep-research CLI as a tool.",
+          "description": "Registers the 31 bundled OmAgents and Superpowers SKILL.md files as AGH skills and ships the shared MCP catalog.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "OmAgents 技能集",
+              "summary": "将 OmAgents 智能体技能目录打包为 AGH 技能。",
+              "description": "把内置的 OmAgents SKILL.md 注册为 AGH 技能，使任意 AGH 会话都能使用该技能目录。"
+            }
+          }
+        }
+      }
+    ],
+    "provides": [
+      "skills"
+    ],
+    "metadata": {
+      "displayName": "OmAgents Skills",
+      "summary": "The OmAgents agent skill catalog, bundled as AGH skills.",
+      "description": "Registers the bundled OmAgents skill files as AGH skills.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "OmAgents 技能集",
+          "summary": "将 OmAgents 智能体技能目录打包为 AGH 技能。",
+          "description": "把内置的 OmAgents 技能文件注册为 AGH 技能。"
+        }
+      }
+    }
+  }
+}

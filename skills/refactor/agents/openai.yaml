@@ -1,0 +1,4 @@
+interface:
+  display_name: "Refactor"
+  short_description: "Behavior-preserving refactoring with verified evidence"
+  default_prompt: "Use $refactor to plan and apply behavior-preserving changes with explicit risk gates and fail-closed verification."

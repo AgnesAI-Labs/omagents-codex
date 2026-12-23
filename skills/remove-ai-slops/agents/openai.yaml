@@ -1,0 +1,4 @@
+interface:
+  display_name: "Remove AI Slops"
+  short_description: "Evidence-based cleanup with behavior-risk gates"
+  default_prompt: "Use $remove-ai-slops to separate deterministic fixes, reviewed cleanup, and manual-only behavior risk without deleting work based on authorship."

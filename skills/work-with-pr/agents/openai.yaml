@@ -1,0 +1,4 @@
+interface:
+  display_name: "Work With PR"
+  short_description: "Discovered and approval-scoped PR mutations"
+  default_prompt: "Use $work-with-pr for compound or mutating pull-request work, discovering the live GitHub and repository state before acting. Simple read-only PR queries do not need it."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Playwright Browser Fetching"
+  short_description: "Handle pages that require JavaScript or browser interaction"
+  default_prompt: "Use $playwright-web-scraping only when this web task requires JavaScript rendering, navigation, form interaction, cookies, or a screenshot."
